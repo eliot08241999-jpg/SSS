@@ -12,16 +12,17 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      # Descomprime solo el zip de la versión más alta (ChloeNova_v2.0.3.zip, ChloeNova_v2.0.4.zip…; si no hay, cualquier .zip)
-      # y compila lo que hay dentro. Así no hay que tocar este archivo en cada versión.
+      # Descomprime el SSS_v….zip de versión más alta (si no hay: SSS.zip, ChloeNova_v….zip o cualquier .zip) y compila lo que hay dentro.
       - name: Buscar el proyecto
         run: |
-          Z=$(find . -maxdepth 3 -iname 'ChloeNova_v*.zip' -not -path "./.git/*" | awk -F'_v' '{print $NF"\t"$0}' | sort -V | tail -1 | cut -f2)
+          Z=$(find . -maxdepth 3 -iname 'SSS_v*.zip' -not -path "./.git/*" | awk -F'_v' '{v=$NF; sub(/\.[zZ][iI][pP]$/,"",v); print v"\t"$0}' | sort -V | tail -1 | cut -f2)
+          [ -z "$Z" ] && Z=$(find . -maxdepth 3 -iname 'SSS.zip' -not -path "./.git/*" | head -1)
+          [ -z "$Z" ] && Z=$(find . -maxdepth 3 -iname 'ChloeNova_v*.zip' -not -path "./.git/*" | awk -F'_v' '{v=$NF; sub(/\.[zZ][iI][pP]$/,"",v); print v"\t"$0}' | sort -V | tail -1 | cut -f2)
           [ -z "$Z" ] && Z=$(find . -maxdepth 3 -iname '*.zip' -not -path "./.git/*" | sort -V | tail -1)
           if [ -n "$Z" ]; then
             echo "Descomprimiendo: $Z"
@@ -42,5 +43,4 @@ jobs:
         with:
           name: ChloeNova-APK
           path: ${{ env.PROJ }}/app/build/outputs/apk/release/*.apk
-
-       
+          
